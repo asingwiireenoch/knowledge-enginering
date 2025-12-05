@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MediSage Diagnosis Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        button { padding: 10px 20px; margin: 5px; background: #1e40af; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+        pre { background: #f4f4f4; padding: 10px; border-radius: 5px; white-space: pre-wrap; }
+        .result { margin-top: 20px; padding: 15px; border-radius: 5px; }
+        .success { background: #d1fae5; border: 1px solid #10b981; }
+        .error { background: #fee2e2; border: 1px solid #ef4444; }
+    </style>
+</head>
+<body>
+    <h1>MediSage Diagnosis System Test</h1>
+
+    <div>
+        <button onclick="testSymptomsAPI()">Test Symptoms API</button>
+        <button onclick="testDiagnosisAPI()">Test Diagnosis API</button>
+        <button onclick="testXrayAPI()">Test X-Ray API</button>
+    </div>
+
+    <div id="results"></div>
+
+    <script>
+        function addResult(title, content, isSuccess = true) {
+            const resultsDiv = document.getElementById('results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `result ${isSuccess ? 'success' : 'error'}`;
+            resultDiv.innerHTML = `<h3>${title}</h3><pre>${content}</pre>`;
+            resultsDiv.appendChild(resultDiv);
+        }
+
+        async function testSymptomsAPI() {
+            try {
+                const response = await fetch('/api/symptoms');
+                const data = await response.json();
+                addResult('✅ Symptoms API Test', JSON.stringify(data, null, 2));
+            } catch (error) {
+                addResult('❌ Symptoms API Error', error.message, false);
+            }
+        }
+
+        async function testDiagnosisAPI() {
+            try {
+                const response = await fetch('/api/diagnose', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        symptoms: ['fever', 'cough', 'fatigue']
+                    })
+                });
+                const data = await response.json();
+                addResult('✅ Diagnosis API Test', JSON.stringify(data, null, 2));
+            } catch (error) {
+                addResult('❌ Diagnosis API Error', error.message, false);
+            }
+        }
+
+        async function testXrayAPI() {
+            try {
+                // Create a dummy image for testing
+                const canvas = document.createElement('canvas');
+                canvas.width = 224;
+                canvas.height = 224;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#cccccc';
+                ctx.fillRect(0, 0, 224, 224);
+
+                canvas.toBlob(async (blob) => {
+                    const formData = new FormData();
+                    formData.append('xray', blob, 'test_xray.png');
+
+                    const response = await fetch('/api/xray-predict', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const data = await response.json();
+                    addResult('✅ X-Ray API Test', JSON.stringify(data, null, 2));
+                });
+            } catch (error) {
+                addResult('❌ X-Ray API Error', error.message, false);
+            }
+        }
+    </script>
+</body>
+</html>
+

@@ -5,8 +5,8 @@ function Header() {
   return (
     <header className="header">
       <div className="header-content">
-        <h1>Medical Diagnosis Assistant</h1>
-        <p>Intelligent Symptom Analysis & Disease Prediction System</p>
+        <h1>MediSage</h1>
+        <p>Transforming Patient Care Through Innovation</p>
       </div>
     </header>
   );

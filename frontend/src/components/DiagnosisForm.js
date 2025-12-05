@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './DiagnosisForm.css';
 
-function DiagnosisForm({ availableSymptoms, onDiagnose, loading, xrayFile }) {
+function DiagnosisForm({ availableSymptoms, onDiagnose, loading, xrayFile, onSymptomsChange }) {
   const [selectedSymptoms, setSelectedSymptoms] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [inputValue, setInputValue] = useState('');
+
+  useEffect(() => {
+    if (onSymptomsChange) {
+      onSymptomsChange(selectedSymptoms);
+    }
+  }, [selectedSymptoms, onSymptomsChange]);
 
   const filteredSymptoms = availableSymptoms.filter(symptom =>
     symptom.toLowerCase().includes(searchTerm.toLowerCase()) &&

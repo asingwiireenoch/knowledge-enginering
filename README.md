@@ -1,15 +1,17 @@
-# Medical Diagnosis Assistant
+# MediSage
+
+**Transforming Patient Care Through Innovation**
 
 A hybrid AI-powered medical diagnosis system combining Knowledge Engineering (rule-based) and Machine Learning approaches. Features a modern React frontend and Flask backend API.
 
 ## Features
 
-- **Symptom-Based Diagnosis**: Enter patient symptoms to get AI-powered disease predictions
-- **Chest X-Ray Analysis**: Upload chest X-ray images for pneumonia detection (optional)
-- **Hybrid Approach**: Combines rule-based knowledge engineering with machine learning
-- **Multiple Result Views**: Compare rule-based, ML, and hybrid diagnosis results
-- **Disease Information**: Get detailed descriptions and precautions for diagnosed diseases
-- **Modern UI**: Beautiful, responsive React interface with image preview
+- **Intelligent Symptom Analysis**: Enter patient symptoms to receive comprehensive AI-powered disease predictions
+- **Advanced X-Ray Intelligence**: Upload chest X-ray images for sophisticated pneumonia detection
+- **Hybrid Medical Reasoning**: Combines clinical knowledge engineering with cutting-edge machine learning
+- **Multi-Perspective Diagnostics**: Compare rule-based, ML, and integrated hybrid diagnosis results
+- **Clinical Guidance**: Access detailed disease descriptions and evidence-based precautions
+- **Professional Medical Interface**: Clean, intuitive design optimized for healthcare professionals
 
 ## Project Structure
 
@@ -170,10 +172,6 @@ Get detailed information about a specific disease
    - View X-ray analysis results (if uploaded)
    - View detailed information about the primary diagnosis
    - Read descriptions, precautions, and associated symptoms
-
-## Important Notes
-
-⚠️ **Medical Disclaimer**: This system is for educational and research purposes only. It should NOT be used as a substitute for professional medical advice, diagnosis, or treatment. Always consult qualified healthcare professionals for medical concerns.
 
 ## Troubleshooting
 

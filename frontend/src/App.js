@@ -2,8 +2,11 @@ import React, { useState, useEffect } from 'react';
 import './App.css';
 import DiagnosisForm from './components/DiagnosisForm';
 import XrayUpload from './components/XrayUpload';
-import ResultsDisplay from './components/ResultsDisplay';
+import ResultsModal from './components/ResultsModal';
 import Header from './components/Header';
+import PatientInfo from './components/PatientInfo';
+import MedicalCalculators from './components/MedicalCalculators';
+import EmergencyIndicators from './components/EmergencyIndicators';
 
 function App() {
     const [availableSymptoms, setAvailableSymptoms] = useState([]);
@@ -11,6 +14,17 @@ function App() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [xrayResult, setXrayResult] = useState(null);
+    const [patientInfo, setPatientInfo] = useState({});
+    const [selectedSymptoms, setSelectedSymptoms] = useState([]);
+    const [showResultsModal, setShowResultsModal] = useState(false);
+
+    const handlePatientInfoChange = (info) => {
+        setPatientInfo(info);
+    };
+
+    const handleCloseResultsModal = () => {
+        setShowResultsModal(false);
+    };
 
     // Check if video loads
     useEffect(() => {
@@ -51,6 +65,12 @@ function App() {
     }, []);
 
     const handleDiagnose = async (selectedSymptoms, xrayFile = null) => {
+        // Validation
+        if (!selectedSymptoms || selectedSymptoms.length === 0) {
+            setError('Please select at least one symptom before diagnosis.');
+            return;
+        }
+
         setLoading(true);
         setError(null);
         setDiagnosis(null);
@@ -82,27 +102,39 @@ function App() {
                 throw new Error(data.error || 'Diagnosis failed');
             }
 
-            setDiagnosis(data);
+            // Process diagnosis results
+            const diagnosisData = {
+                ...data,
+                diagnosis: {
+                    ...data.diagnosis,
+                    disease: data.diagnosis.top_disease,
+                    confidence: data.diagnosis.hybrid_results && data.diagnosis.hybrid_results.length > 0
+                        ? data.diagnosis.hybrid_results[0].score
+                        : 0,
+                    symptoms: [], // We don't have this data from backend
+                    description: data.diagnosis.disease_info?.description || 'No description available',
+                    precautions: data.diagnosis.disease_info?.precautions || [],
+                    medications: data.diagnosis.disease_info?.medications || []
+                }
+            };
+
+            setDiagnosis(diagnosisData);
+
+            // Process X-ray results if available
             if (data.diagnosis.xray_probability !== null) {
                 setXrayResult({
-                    probability: data.diagnosis.xray_probability,
-                    prediction: data.diagnosis.xray_probability > 0.5 ? 'Pneumonia' : 'Normal'
+                    prediction: data.diagnosis.xray_probability > 0.5 ? 'Pneumonia' : 'Normal',
+                    confidence: data.diagnosis.xray_probability,
+                    pneumonia_probability: data.diagnosis.xray_probability,
+                    normal_probability: 1 - data.diagnosis.xray_probability
                 });
             }
 
-            // Auto-scroll to results after a brief delay
-            setTimeout(() => {
-                const resultsElement = document.querySelector('.results-container');
-                if (resultsElement) {
-                    resultsElement.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start',
-                        inline: 'nearest'
-                    });
-                }
-            }, 100);
+            // Show results modal immediately
+            setShowResultsModal(true);
         } catch (err) {
-            setError(err.message);
+            console.error('Diagnosis error:', err);
+            setError(err.message || 'Failed to complete diagnosis. Please try again.');
         } finally {
             setLoading(false);
         }
@@ -137,9 +169,21 @@ function App() {
                 throw new Error(data.error || 'X-ray analysis failed');
             }
 
-            setXrayResult(data);
+            // Process X-ray results
+            const xrayData = {
+                prediction: data.prediction || (data.confidence > 0.5 ? 'Pneumonia' : 'Normal'),
+                confidence: data.confidence || data.pneumonia_probability || 0,
+                pneumonia_probability: data.pneumonia_probability || data.confidence || 0,
+                normal_probability: data.normal_probability || (1 - (data.pneumonia_probability || data.confidence || 0))
+            };
+
+            setXrayResult(xrayData);
+
+            // Show results modal immediately
+            setShowResultsModal(true);
         } catch (err) {
-            setError(err.message);
+            console.error('Diagnosis error:', err);
+            setError(err.message || 'Failed to complete diagnosis. Please try again.');
         } finally {
             setLoading(false);
         }
@@ -170,9 +214,11 @@ function App() {
             </video>
             <Header />
             <div className="container">
+                <PatientInfo onPatientInfoChange={handlePatientInfoChange} />
                 <DiagnosisForm
                     availableSymptoms={availableSymptoms}
                     onDiagnose={handleDiagnose}
+                    onSymptomsChange={setSelectedSymptoms}
                     loading={loading}
                     xrayFile={null}
                 />
@@ -180,54 +226,25 @@ function App() {
                     onXrayPredict={handleXrayOnly}
                     loading={loading}
                 />
+                <MedicalCalculators />
+                <EmergencyIndicators
+                    patientInfo={patientInfo}
+                    symptoms={selectedSymptoms}
+                    diagnosis={diagnosis}
+                />
                 {error && (
                     <div className="error-message">
                         <p>Error: {error}</p>
                     </div>
                 )}
-                {xrayResult && !diagnosis && xrayResult.model_available !== false && (
-                    <div className="xray-result-card">
-                        <h3>X-Ray Analysis Result</h3>
-                        <div className="xray-result-content">
-                            <div className="result-item-large">
-                                <span className="result-label">Prediction:</span>
-                                <span className={`result-value ${xrayResult.prediction === 'Pneumonia' ? 'pneumonia' : 'normal'}`}>
-                                    {xrayResult.prediction}
-                                </span>
-                            </div>
-                            <div className="result-item-large">
-                                <span className="result-label">Confidence:</span>
-                                <span className="result-value">
-                                    {Math.round((xrayResult.confidence || xrayResult.pneumonia_probability) * 100)}%
-                                </span>
-                            </div>
-                            {xrayResult.pneumonia_probability !== undefined && (
-                                <div className="probability-breakdown">
-                                    <div className="prob-item">
-                                        <span>Pneumonia: {Math.round(xrayResult.pneumonia_probability * 100)}%</span>
-                                        <div className="prob-bar">
-                                            <div
-                                                className="prob-fill pneumonia"
-                                                style={{ width: `${xrayResult.pneumonia_probability * 100}%` }}
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="prob-item">
-                                        <span>Normal: {Math.round(xrayResult.normal_probability * 100)}%</span>
-                                        <div className="prob-bar">
-                                            <div
-                                                className="prob-fill normal"
-                                                style={{ width: `${xrayResult.normal_probability * 100}%` }}
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                )}
-                {diagnosis && <ResultsDisplay diagnosis={diagnosis} xrayResult={xrayResult} />}
             </div>
+
+            <ResultsModal
+                diagnosis={diagnosis}
+                xrayResult={xrayResult}
+                isOpen={showResultsModal}
+                onClose={handleCloseResultsModal}
+            />
         </div>
     );
 }

@@ -156,10 +156,6 @@ function ResultsDisplay({ diagnosis }) {
           </div>
         )}
 
-        <div className="disclaimer">
-          <p><strong>Disclaimer:</strong> This is a preliminary diagnosis tool for educational purposes only. 
-          Always consult with qualified medical professionals for accurate diagnosis and treatment.</p>
-        </div>
       </div>
     </div>
   );
