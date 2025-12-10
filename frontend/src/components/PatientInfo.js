@@ -274,3 +274,7 @@ function PatientInfo({ onPatientInfoChange }) {
 
 export default PatientInfo;
 
+
+
+
+
